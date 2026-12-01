@@ -38,11 +38,11 @@ function invoicePrintHtml(invoice, lines, payment) {
     'h1{text-align:center;font-size:20px;margin:0 0 4px}.tag{text-align:center;font-size:10px;margin:2px 0}.receipt{text-align:center;font-weight:bold;margin:8px 0}' +
     '.rule{border-top:1px dashed #555;margin:9px 0}.meta{line-height:1.7}.item{margin:9px 0}.item-detail,.row{display:flex;justify-content:space-between;gap:10px;margin-top:3px}.item-detail span{white-space:nowrap}.totals{margin-top:8px}.row{padding:3px 0}.grand{font-size:16px;font-weight:bold;border-top:1px dashed #555;margin-top:5px;padding-top:8px}.thanks{text-align:center;font-weight:bold;margin-top:12px}.small{text-align:center;font-size:10px;margin-top:4px}' +
     '</style></head><body><h1>ELAZEN TRADING</h1><div class="tag">QUALITY PRODUCTS. TRUSTED SERVICE.</div><div class="tag">Carmen, Philippines</div><div class="receipt">SALES RECEIPT</div><div class="rule"></div>' +
-    '<div class="meta">Receipt No: ' + htmlEscape(invoice?.invoice_number || '') +
+    '<div class="meta">Receipt No. ' + htmlEscape(invoice?.invoice_number || '') +
     '<br>Date: ' + htmlEscape(invoice?.created_at ? new Date(invoice.created_at).toLocaleDateString() : '') +
     '<br>Customer: ' + htmlEscape(customer.name || 'Walk-in Customer') + '</div><div class="rule"></div><b>ITEMS</b>' +
     rows + '<div class="rule"></div><div class="totals"><div class="row"><span>Subtotal</span><span>' + money(subtotal).replace('₱', 'PHP ') +
-    '</span></div><div class="row"><span>Discount (' + discountPercent.toFixed(2).replace(/\\.00$/, '') + '%)</span><span>-' + money(discount).replace('₱', 'PHP ') +
+    '</span></div><div class="row"><span>Discount (' + discountPercent.toFixed(2).replace(/\.00$/, '') + '%)</span><span>-' + money(discount).replace('₱', 'PHP ') +
     '</span></div><div class="row grand"><span>TOTAL</span><span>' + money(total).replace('₱', 'PHP ') +
     '</span></div><div class="row"><span>Payment Method</span><span>' + method + '</span></div><div class="row"><span>Payment Received Now</span><span>' + money(payment.amount).replace('₱', 'PHP ') +
     '</span></div>' + extra + '<div class="row"><span>Balance Due</span><span>' + money(invoice?.balance).replace('₱', 'PHP ') +
