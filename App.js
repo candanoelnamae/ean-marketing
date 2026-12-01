@@ -17,7 +17,7 @@ const sameRecordVersion = (remote, base) => Boolean(remote && base && Object.key
 function htmlEscape(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function invoicePrintHtml(invoice, lines, payment) {
+function invoicePrintHtml(invoice, lines, payment, paperWidth = '58mm') {
   const customer = invoice?.customers || {};
   const subtotal = (lines || []).reduce((sum, line) => sum + Number(line.line_total || 0), 0);
   const discount = Number(invoice?.discount || 0);
@@ -33,8 +33,9 @@ function invoicePrintHtml(invoice, lines, payment) {
   const extra = payment.method === 'GCASH'
     ? '<div class="row"><span>GCash reference</span><span>' + htmlEscape(payment.reference || '') + '</span></div><div class="row"><span>Sender</span><span>' + htmlEscape(payment.senderName || '') + '</span></div><div class="row"><span>Receiver</span><span>' + htmlEscape(payment.receiverNumber || '') + '</span></div>'
     : '<div class="row"><span>Cash Received</span><span>' + money(payment.received).replace('₱', 'PHP ') + '</span></div><div class="row"><span>Change</span><span>' + money(Math.max(0, Number(payment.received || 0) - Number(payment.amount || 0))).replace('₱', 'PHP ') + '</span></div>';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>ELAZEN Trading Receipt</title><style>' +
-    'body{font-family:Arial,sans-serif;color:#111;padding:16px;font-size:12px;max-width:360px;margin:0 auto}' +
+  const paperCss = paperWidth === '80mm' ? '@page{size:80mm auto;margin:0}body{width:72mm}' : '@page{size:58mm auto;margin:0}body{width:48mm}';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ELAZEN Trading Receipt</title><style>' +
+    paperCss + 'body{box-sizing:border-box;font-family:Arial,sans-serif;color:#111;padding:2mm;font-size:12px;margin:0 auto;overflow-wrap:anywhere}' +
     'h1{text-align:center;font-size:20px;margin:0 0 4px}.tag{text-align:center;font-size:10px;margin:2px 0}.receipt{text-align:center;font-weight:bold;margin:8px 0}' +
     '.rule{border-top:1px dashed #555;margin:9px 0}.meta{line-height:1.7}.item{margin:9px 0}.item-detail,.row{display:flex;justify-content:space-between;gap:10px;margin-top:3px}.item-detail span{white-space:nowrap}.totals{margin-top:8px}.row{padding:3px 0}.grand{font-size:16px;font-weight:bold;border-top:1px dashed #555;margin-top:5px;padding-top:8px}.thanks{text-align:center;font-weight:bold;margin-top:12px}.small{text-align:center;font-size:10px;margin-top:4px}' +
     '</style></head><body><h1>ELAZEN TRADING</h1><div class="tag">QUALITY PRODUCTS. TRUSTED SERVICE.</div><div class="tag">Carmen, Philippines</div><div class="receipt">SALES RECEIPT</div><div class="rule"></div>' +
@@ -81,6 +82,7 @@ function AppContent() {
   const [invoicePayments, setInvoicePayments] = useState([]);
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [receiptWidth, setReceiptWidth] = useState('58mm');
   const [paymentReference, setPaymentReference] = useState('');
   const [signaturePath, setSignaturePath] = useState('');
   const [signatureDrawing, setSignatureDrawing] = useState(false);
@@ -887,7 +889,7 @@ function AppContent() {
           method:paymentMethod, amount:balance, received, reference:gcashReference,
           senderName:gcashSenderName, senderNumber:gcashSenderNumber,
           receiverNumber:gcashReceiverNumber, preparedBy:profile?.full_name || profile?.role || ''
-        })});
+        }, receiptWidth)});
       } catch (printError) {
         Alert.alert('Payment saved', 'The payment was recorded, but the invoice print dialog could not open. You can try again later. ' + (printError?.message || ''));      }
     } catch (e) { setPaymentError('Payment not recorded: '+(e.message || 'Please try again.')); }
@@ -1279,6 +1281,7 @@ function AppContent() {
       </> : <>
       <Text style={styles.heading}>Receive payment</Text><Text style={styles.productName}>{invoiceDetail?.customers?.name}</Text><Text style={styles.note}>{invoiceDetail?.customers?.address}</Text><Text style={styles.label}>Invoice balance</Text><Text style={styles.metric}>{money(invoiceDetail?.balance)}</Text>
       <View style={{flexDirection:'row',gap:10}}><TouchableOpacity style={[styles.secondary,{flex:1,borderColor:paymentMethod==='CASH'?'#2457c5':'#cbd2dc'}]} onPress={()=>setPaymentMethod('CASH')}><Text>Cash</Text></TouchableOpacity><TouchableOpacity style={[styles.secondary,{flex:1,borderColor:paymentMethod==='GCASH'?'#2457c5':'#cbd2dc'}]} onPress={()=>setPaymentMethod('GCASH')}><Text>GCash</Text></TouchableOpacity></View>
+      <Text style={styles.label}>Receipt paper width</Text><View style={{flexDirection:'row',gap:10}}><TouchableOpacity style={[styles.secondary,{flex:1,borderColor:receiptWidth==='58mm'?'#2457c5':'#cbd2dc'}]} onPress={()=>setReceiptWidth('58mm')}><Text>58mm</Text></TouchableOpacity><TouchableOpacity style={[styles.secondary,{flex:1,borderColor:receiptWidth==='80mm'?'#2457c5':'#cbd2dc'}]} onPress={()=>setReceiptWidth('80mm')}><Text>80mm</Text></TouchableOpacity></View>
       {paymentMethod==='CASH' ? <>
         <Text style={styles.label}>Cash denominations – enter quantity of each</Text>
         {[1000,500,200,100,50,20,10,5,1,0.25].map(d=><View key={String(d)} style={styles.line}><Text style={styles.flex}>{money(d)}</Text><TextInput style={[styles.input,{width:90,marginVertical:0}]} keyboardType="number-pad" value={cashCounts[d]} onChangeText={v=>setCashCounts(old=>({...old,[d]:v}))}/><Text>{money(d*Number(cashCounts[d]||0))}</Text></View>)}
