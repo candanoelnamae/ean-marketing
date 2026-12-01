@@ -2,7 +2,7 @@ name: Validate Expo Android app
 
 on:
   push:
-    branches: [main]
+    branches: [main, elazen-trading-updates]
   pull_request:
 
 jobs:
@@ -15,7 +15,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Export Android bundle
         run: npx expo export --platform android
