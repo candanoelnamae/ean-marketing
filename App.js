@@ -1113,15 +1113,15 @@ function AppContent() {
     ]);
   }
 
-  if (!supabaseConfigured) return <SafeAreaView style={styles.center}><Text style={styles.heading}>EAN Marketing</Text><Text style={styles.note}>Setup is not complete yet. Add your Supabase URL and publishable key to the app environment before running it.</Text></SafeAreaView>;
-  if (startupError) return <SafeAreaView style={styles.center}><StatusBar style="dark"/><Text style={styles.heading}>EAN Marketing could not start</Text><Text style={styles.note}>Please send this message to support:</Text><Text selectable style={styles.note}>{startupError}</Text></SafeAreaView>;
-  if (loading) return <View style={styles.center}><ActivityIndicator size="large" /><Text>Loading EAN Marketing…</Text></View>;
-  if (!session) return <SafeAreaView style={styles.center}><StatusBar style="dark"/><Text style={styles.heading}>EAN Marketing</Text><Text style={styles.sub}>Sales & Inventory</Text><TextInput style={styles.input} placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername}/><TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword}/><TouchableOpacity style={styles.primary} onPress={signIn}><Text style={styles.primaryText}>Sign in</Text></TouchableOpacity></SafeAreaView>;
+  if (!supabaseConfigured) return <SafeAreaView style={styles.center}><Text style={styles.heading}>ELAZEN Trading</Text><Text style={styles.note}>Setup is not complete yet. Add your Supabase URL and publishable key to the app environment before running it.</Text></SafeAreaView>;
+  if (startupError) return <SafeAreaView style={styles.center}><StatusBar style="dark"/><Text style={styles.heading}>ELAZEN Trading could not start</Text><Text style={styles.note}>Please send this message to support:</Text><Text selectable style={styles.note}>{startupError}</Text></SafeAreaView>;
+  if (loading) return <View style={styles.center}><ActivityIndicator size="large" /><Text>Loading ELAZEN Trading…</Text></View>;
+  if (!session) return <SafeAreaView style={styles.center}><StatusBar style="dark"/><Text style={styles.heading}>ELAZEN Trading</Text><Text style={styles.sub}>Sales & Inventory</Text><TextInput style={styles.input} placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername}/><TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword}/><TouchableOpacity style={styles.primary} onPress={signIn}><Text style={styles.primaryText}>Sign in</Text></TouchableOpacity></SafeAreaView>;
   if (!profile) return <SafeAreaView style={styles.center}><Text>Profile not found. Please contact your administrator.</Text><TouchableOpacity onPress={signOut}><Text style={styles.link}>Sign out</Text></TouchableOpacity></SafeAreaView>;
   if (profile.must_change_password) return <SafeAreaView style={styles.center}>
     <StatusBar style="dark"/>
     <Text style={styles.heading}>Change your temporary password</Text>
-    <Text style={styles.note}>Your administrator assigned a temporary password. Change it before using EAN Marketing.</Text>
+    <Text style={styles.note}>Your administrator assigned a temporary password. Change it before using ELAZEN Trading.</Text>
     <TextInput style={styles.input} placeholder="Current temporary password" secureTextEntry value={currentPassword} onChangeText={setCurrentPassword}/>
     <TextInput style={styles.input} placeholder="New password (at least 8 characters)" secureTextEntry value={newOwnPassword} onChangeText={setNewOwnPassword}/>
     <TextInput style={styles.input} placeholder="Confirm new password" secureTextEntry value={confirmOwnPassword} onChangeText={setConfirmOwnPassword}/>
@@ -1140,7 +1140,7 @@ function AppContent() {
   const invoiceDetailDiscount = Number(invoiceDetail?.discount || 0);
   const invoiceDetailTotal = Math.max(0, invoiceDetailSubtotal - invoiceDetailDiscount);
 
-  return <SafeAreaView style={[styles.page,(tab==='Products'||tab==='Booking Search')&&styles.compactPage]}><StatusBar style="dark"/><View style={[styles.header,(tab==='Products'||tab==='Booking Search')&&styles.compactHeader]}><View><Text style={styles.heading}>EAN Marketing</Text><Text style={styles.sub}>{profile.full_name || profile.role}</Text>{!isOnline&&<Text style={styles.note}>Offline · showing saved records</Text>}{pendingSyncCount>0&&<Text style={styles.note}>{pendingSyncCount} change(s) waiting to sync</Text>}</View><View><TouchableOpacity onPress={()=>setOwnPasswordModal(true)}><Text style={styles.link}>Change password</Text></TouchableOpacity><TouchableOpacity onPress={signOut}><Text style={styles.link}>Sign out</Text></TouchableOpacity></View></View>    {tab!=='Home'&&<TouchableOpacity style={styles.homeLink} onPress={()=>setTab('Home')}><Text style={styles.link}>‹ Home</Text></TouchableOpacity>}
+  return <SafeAreaView style={[styles.page,(tab==='Products'||tab==='Booking Search')&&styles.compactPage]}><StatusBar style="dark"/><View style={[styles.header,(tab==='Products'||tab==='Booking Search')&&styles.compactHeader]}><View><Text style={styles.heading}>ELAZEN Trading</Text><Text style={styles.sub}>{profile.full_name || profile.role}</Text>{!isOnline&&<Text style={styles.note}>Offline · showing saved records</Text>}{pendingSyncCount>0&&<Text style={styles.note}>{pendingSyncCount} change(s) waiting to sync</Text>}</View><View><TouchableOpacity onPress={()=>setOwnPasswordModal(true)}><Text style={styles.link}>Change password</Text></TouchableOpacity><TouchableOpacity onPress={signOut}><Text style={styles.link}>Sign out</Text></TouchableOpacity></View></View>    {tab!=='Home'&&<TouchableOpacity style={styles.homeLink} onPress={()=>setTab('Home')}><Text style={styles.link}>‹ Home</Text></TouchableOpacity>}
     {tab==='Home'&&<View style={styles.dashboard}>
       {[
         {name:'Products',symbol:'📦',bg:'#E8F1FF',color:'#2563EB'},
@@ -1336,7 +1336,7 @@ class AppErrorBoundary extends React.Component {
     return { error };
   }
   componentDidCatch(error, info) {
-    console.error('EAN Marketing screen error:', error, info?.componentStack);
+    console.error('ELAZEN Trading screen error:', error, info?.componentStack);
     this.setState({ componentStack: info?.componentStack || '' });
   }
   render() {
@@ -1344,7 +1344,7 @@ class AppErrorBoundary extends React.Component {
       return (
         <SafeAreaView style={styles.center}>
           <StatusBar style="dark" />
-          <Text style={styles.heading}>EAN Marketing screen error</Text>
+          <Text style={styles.heading}>ELAZEN Trading screen error</Text>
           <Text style={styles.note}>Please send the full message below to support:</Text>
           <Text selectable style={styles.note}>{String(this.state.error?.message || this.state.error)}</Text>
           {!!this.state.error?.stack && <Text selectable style={styles.note}>{this.state.error.stack}</Text>}
