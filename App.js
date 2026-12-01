@@ -739,7 +739,7 @@ function AppContent() {
       p_client_request_id:clientRequestId,
       p_customer_id:invoiceCustomer.id,
       p_items:invoiceItems.map(x=>({product_id:x.product_id, quantity:x.quantity})),
-      p_discount:discount,
+      p_discount_percent:discountPercent,
       p_amount_paid:0,
       p_due_date:invoiceDueDate.trim() || null,
       p_notes:invoiceNotes || null
@@ -784,7 +784,7 @@ function AppContent() {
       Alert.alert('Invoice saved on this device','This invoice has a temporary reference and is waiting to sync. The server will assign its permanent number and verify stock when internet returns.');
       return;
     }
-    const {data: invoiceId, error} = await supabase.rpc('create_invoice_idempotent', rpcPayload);
+    const {data: invoiceId, error} = await supabase.rpc('create_invoice_percent_idempotent', rpcPayload);
     if (error) return Alert.alert('Invoice not created', error.message);
     setInvoiceModal(false); setInvoiceCustomerSearch(''); setInvoiceProductSearch('');
     await refresh();
