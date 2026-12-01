@@ -249,7 +249,8 @@ function AppContent() {
             continue;
           }
           if (operation.operation_type === 'rpc' && operation.table_name === 'create_invoice') {
-            const {error} = await supabase.rpc('create_invoice_idempotent', operation.payload.rpcPayload);
+            const invoiceRpc = Object.prototype.hasOwnProperty.call(operation.payload.rpcPayload || {}, 'p_discount_percent') ? 'create_invoice_percent_idempotent' : 'create_invoice_idempotent';
+            const {error} = await supabase.rpc(invoiceRpc, operation.payload.rpcPayload);
             if (error) throw error;
             await removePendingOperation(operation.id);
             continue;
