@@ -21,16 +21,32 @@ function invoicePrintHtml(invoice, lines, payment) {
   const customer = invoice?.customers || {};
   const subtotal = (lines || []).reduce((sum, line) => sum + Number(line.line_total || 0), 0);
   const discount = Number(invoice?.discount || 0);
+  const discountPercent = subtotal > 0 ? (discount / subtotal) * 100 : 0;
   const total = Math.max(0, subtotal - discount);
-  const signature = invoice?.customer_signature
-    ? '<svg viewBox="0 0 300 100" style="width:100%;height:90px"><path d="' + htmlEscape(invoice.customer_signature) + '" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    : '<div style="height:70px;border-bottom:1px solid #333"></div>';
-  const rows = (lines || []).map(line => '<tr><td>' + htmlEscape(line.product_name) + '</td><td class="num">' + htmlEscape(line.quantity) + '</td><td class="num">' + money(line.line_total) + '</td></tr>').join('');
+  const rows = (lines || []).map(line => {
+    const unitPrice = Number(line.unit_price || (Number(line.quantity || 0) ? Number(line.line_total || 0) / Number(line.quantity) : 0));
+    return '<div class="item"><b>' + htmlEscape(line.product_name) + '</b><div class="item-detail"><span>' +
+      htmlEscape(line.quantity) + ' x ' + money(unitPrice).replace('₱', 'PHP ') +
+      '</span><b>' + money(line.line_total).replace('₱', 'PHP ') + '</b></div></div>';
+  }).join('');
   const method = payment.method === 'GCASH' ? 'GCash' : 'Cash';
   const extra = payment.method === 'GCASH'
-    ? '<p>GCash reference: ' + htmlEscape(payment.reference || '') + '</p><p>Sender: ' + htmlEscape(payment.senderName || '') + ' (' + htmlEscape(payment.senderNumber || '') + ')</p><p>Receiver: ' + htmlEscape(payment.receiverNumber || '') + '</p>'
-    : '<p>Cash received: ' + money(payment.received) + '</p><p>Change: ' + money(Math.max(0, Number(payment.received || 0) - Number(payment.amount || 0))) + '</p>';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>Invoice</title><style>body{font-family:Arial,sans-serif;color:#172033;padding:28px;font-size:12px}h1{font-size:22px}.top{display:flex;justify-content:space-between;margin:22px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:10px 7px;border-bottom:1px solid #d9dee7;text-align:left}.num{text-align:right}.totals{margin:18px 0 18px auto;width:260px}.totals div{display:flex;justify-content:space-between;padding:5px 0}.grand{font-weight:bold;font-size:16px;border-top:1px solid #333;padding-top:9px!important}.payment{border-top:1px solid #cbd2dc;margin-top:22px;padding-top:12px}.signatures{display:flex;justify-content:space-between;gap:40px;margin-top:45px}.sig{width:45%;text-align:center}.sigline{border-top:1px solid #333;padding-top:7px;margin-top:4px}</style></head><body><h1>ELAZEN Trading</h1><div>INVOICE</div><div class="top"><div><b>Bill to:</b><br>' + htmlEscape(customer.name || 'Customer') + '<br>' + htmlEscape(customer.address || '') + '</div><div><b>Invoice:</b> ' + htmlEscape(invoice?.invoice_number || '') + '<br><b>Date:</b> ' + htmlEscape(invoice?.created_at ? new Date(invoice.created_at).toLocaleDateString() : '') + '<br><b>Prepared by:</b> ' + htmlEscape(payment.preparedBy || '') + '</div></div><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table><div class="totals"><div><span>Subtotal</span><span>' + money(subtotal) + '</span></div><div><span>Discount</span><span>- ' + money(discount) + '</span></div><div class="grand"><span>TOTAL</span><span>' + money(total) + '</span></div><div><span>Total paid</span><span>' + money(invoice?.amount_paid) + '</span></div><div><b>Balance due</b><b>' + money(invoice?.balance) + '</b></div></div><div class="payment"><b>Payment received now</b><p>Method: ' + method + '</p><p>Amount applied: ' + money(payment.amount) + '</p>' + extra + '<p>Payment date: ' + htmlEscape(new Date().toLocaleString()) + '</p></div><div class="signatures"><div class="sig">' + signature + '<div class="sigline">Customer signature</div><b>' + htmlEscape(customer.name || 'Customer') + '</b></div><div class="sig"><div style="height:90px"></div><div class="sigline">Prepared by</div><b>' + htmlEscape(payment.preparedBy || '') + '</b></div></div></body></html>';
+    ? '<div class="row"><span>GCash reference</span><span>' + htmlEscape(payment.reference || '') + '</span></div><div class="row"><span>Sender</span><span>' + htmlEscape(payment.senderName || '') + '</span></div><div class="row"><span>Receiver</span><span>' + htmlEscape(payment.receiverNumber || '') + '</span></div>'
+    : '<div class="row"><span>Cash Received</span><span>' + money(payment.received).replace('₱', 'PHP ') + '</span></div><div class="row"><span>Change</span><span>' + money(Math.max(0, Number(payment.received || 0) - Number(payment.amount || 0))).replace('₱', 'PHP ') + '</span></div>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>ELAZEN Trading Receipt</title><style>' +
+    'body{font-family:Arial,sans-serif;color:#111;padding:16px;font-size:12px;max-width:360px;margin:0 auto}' +
+    'h1{text-align:center;font-size:20px;margin:0 0 4px}.tag{text-align:center;font-size:10px;margin:2px 0}.receipt{text-align:center;font-weight:bold;margin:8px 0}' +
+    '.rule{border-top:1px dashed #555;margin:9px 0}.meta{line-height:1.7}.item{margin:9px 0}.item-detail,.row{display:flex;justify-content:space-between;gap:10px;margin-top:3px}.item-detail span{white-space:nowrap}.totals{margin-top:8px}.row{padding:3px 0}.grand{font-size:16px;font-weight:bold;border-top:1px dashed #555;margin-top:5px;padding-top:8px}.thanks{text-align:center;font-weight:bold;margin-top:12px}.small{text-align:center;font-size:10px;margin-top:4px}' +
+    '</style></head><body><h1>ELAZEN TRADING</h1><div class="tag">QUALITY PRODUCTS. TRUSTED SERVICE.</div><div class="tag">Carmen, Philippines</div><div class="receipt">SALES RECEIPT</div><div class="rule"></div>' +
+    '<div class="meta">Receipt No: ' + htmlEscape(invoice?.invoice_number || '') +
+    '<br>Date: ' + htmlEscape(invoice?.created_at ? new Date(invoice.created_at).toLocaleDateString() : '') +
+    '<br>Customer: ' + htmlEscape(customer.name || 'Walk-in Customer') + '</div><div class="rule"></div><b>ITEMS</b>' +
+    rows + '<div class="rule"></div><div class="totals"><div class="row"><span>Subtotal</span><span>' + money(subtotal).replace('₱', 'PHP ') +
+    '</span></div><div class="row"><span>Discount (' + discountPercent.toFixed(2).replace(/\\.00$/, '') + '%)</span><span>-' + money(discount).replace('₱', 'PHP ') +
+    '</span></div><div class="row grand"><span>TOTAL</span><span>' + money(total).replace('₱', 'PHP ') +
+    '</span></div><div class="row"><span>Payment Method</span><span>' + method + '</span></div><div class="row"><span>Payment Received Now</span><span>' + money(payment.amount).replace('₱', 'PHP ') +
+    '</span></div>' + extra + '<div class="row"><span>Balance Due</span><span>' + money(invoice?.balance).replace('₱', 'PHP ') +
+    '</span></div></div><div class="rule"></div><div class="thanks">THANK YOU FOR SHOPPING!</div><div class="small">Please come again.</div><div class="small">*** CUSTOMER COPY ***</div></body></html>';
 }
 
 
