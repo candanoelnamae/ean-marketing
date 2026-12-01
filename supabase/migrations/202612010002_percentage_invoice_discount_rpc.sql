@@ -200,5 +200,5 @@ end;
 $function$;
 
 revoke all on function public.create_invoice_percent_idempotent(uuid,uuid,jsonb,numeric,numeric,date,text) from public;
-grant execute on function public.create_invoice_idempotent(uuid,uuid,jsonb,numeric,numeric,date,text) to authenticated;
+grant execute on function public.create_invoice_percent_idempotent(uuid,uuid,jsonb,numeric,numeric,date,text) to authenticated;
 
