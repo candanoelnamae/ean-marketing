@@ -3,6 +3,9 @@
 -- receipts share the same invoice_number value, displayed as "Receipt No.".
 begin;
 
+-- Prevent invoice inserts while the sequence is synchronized with existing numbers.
+lock table public.invoices in access exclusive mode;
+
 create sequence if not exists public.invoice_number_seq;
 
 do $$
