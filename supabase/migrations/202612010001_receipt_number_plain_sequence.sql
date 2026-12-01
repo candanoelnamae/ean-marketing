@@ -19,7 +19,7 @@ begin
   if last_number > 0 then
     perform setval('public.invoice_number_seq', last_number, true);
   else
-    perform setval('public.invoice_number_seq', 0, false);
+    perform setval('public.invoice_number_seq', 1, false);
   end if;
 end $$;
 
