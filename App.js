@@ -108,6 +108,7 @@ function AppContent() {
   const [search, setSearch] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [selected, setSelected] = useState(null);
   const [quantity, setQuantity] = useState('1');
   const [edit, setEdit] = useState(false);
@@ -1130,7 +1131,12 @@ function AppContent() {
       <Text style={[styles.sub,{marginTop:8,marginBottom:18}]}>Sales & Inventory</Text>
       <View style={{width:'100%'}}>
         <TextInput style={styles.input} placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername}/>
-        <TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword}/>
+        <View style={{flexDirection:'row',alignItems:'center',backgroundColor:'#fff',borderWidth:1,borderColor:'#dce1e8',borderRadius:9,marginVertical:4}}>
+          <TextInput style={{flex:1,padding:11,color:'#14213d'}} placeholder="Password" secureTextEntry={!showLoginPassword} value={password} onChangeText={setPassword} autoCapitalize="none"/>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={showLoginPassword?'Hide password':'Show password'} onPress={()=>setShowLoginPassword(value=>!value)} style={{paddingHorizontal:14,paddingVertical:12}}>
+            <Text style={{fontSize:20,color:'#2457c5'}}>{showLoginPassword?'◉':'◎'}</Text>
+          </TouchableOpacity>
+        </View>
         <TouchableOpacity style={[styles.primary,{backgroundColor:'#14213d',borderWidth:1,borderColor:'#f28c28'}]} onPress={signIn}><Text style={styles.primaryText}>Sign in</Text></TouchableOpacity>
       </View>
     </View>
