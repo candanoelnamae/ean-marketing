@@ -1119,7 +1119,22 @@ function AppContent() {
   if (!supabaseConfigured) return <SafeAreaView style={styles.center}><Text style={styles.heading}>ELAZEN Trading</Text><Text style={styles.note}>Setup is not complete yet. Add your Supabase URL and publishable key to the app environment before running it.</Text></SafeAreaView>;
   if (startupError) return <SafeAreaView style={styles.center}><StatusBar style="dark"/><Text style={styles.heading}>ELAZEN Trading could not start</Text><Text style={styles.note}>Please send this message to support:</Text><Text selectable style={styles.note}>{startupError}</Text></SafeAreaView>;
   if (loading) return <View style={styles.center}><ActivityIndicator size="large" /><Text>Loading ELAZEN Trading…</Text></View>;
-  if (!session) return <SafeAreaView style={styles.center}><StatusBar style="dark"/><Text style={styles.heading}>ELAZEN Trading</Text><Text style={styles.sub}>Sales & Inventory</Text><TextInput style={styles.input} placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername}/><TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword}/><TouchableOpacity style={styles.primary} onPress={signIn}><Text style={styles.primaryText}>Sign in</Text></TouchableOpacity></SafeAreaView>;
+  if (!session) return <SafeAreaView style={styles.center}>
+    <StatusBar style="dark"/>
+    <View style={{width:'100%',maxWidth:380,alignItems:'center'}}>
+      <View style={{width:76,height:76,borderRadius:22,backgroundColor:'#14213d',alignItems:'center',justifyContent:'center',marginBottom:16,borderWidth:3,borderColor:'#f28c28'}}>
+        <Text style={{fontSize:30,fontWeight:'900',color:'#fff',letterSpacing:-1}}>ET</Text>
+      </View>
+      <Text style={[styles.heading,{fontSize:28,textAlign:'center',letterSpacing:1}]}>ELAZEN TRADING</Text>
+      <Text style={{color:'#f28c28',fontWeight:'800',fontSize:12,letterSpacing:1.1,marginTop:5}}>QUALITY PRODUCTS. TRUSTED SERVICE.</Text>
+      <Text style={[styles.sub,{marginTop:8,marginBottom:18}]}>Sales & Inventory</Text>
+      <View style={{width:'100%'}}>
+        <TextInput style={styles.input} placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername}/>
+        <TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword}/>
+        <TouchableOpacity style={[styles.primary,{backgroundColor:'#14213d',borderWidth:1,borderColor:'#f28c28'}]} onPress={signIn}><Text style={styles.primaryText}>Sign in</Text></TouchableOpacity>
+      </View>
+    </View>
+  </SafeAreaView>;
   if (!profile) return <SafeAreaView style={styles.center}><Text>Profile not found. Please contact your administrator.</Text><TouchableOpacity onPress={signOut}><Text style={styles.link}>Sign out</Text></TouchableOpacity></SafeAreaView>;
   if (profile.must_change_password) return <SafeAreaView style={styles.center}>
     <StatusBar style="dark"/>
