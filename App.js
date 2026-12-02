@@ -109,6 +109,10 @@ function AppContent() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewOwnPassword, setShowNewOwnPassword] = useState(false);
+  const [showConfirmOwnPassword, setShowConfirmOwnPassword] = useState(false);
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [selected, setSelected] = useState(null);
   const [quantity, setQuantity] = useState('1');
   const [edit, setEdit] = useState(false);
@@ -1146,9 +1150,9 @@ function AppContent() {
     <StatusBar style="dark"/>
     <Text style={styles.heading}>Change your temporary password</Text>
     <Text style={styles.note}>Your administrator assigned a temporary password. Change it before using ELAZEN Trading.</Text>
-    <TextInput style={styles.input} placeholder="Current temporary password" secureTextEntry value={currentPassword} onChangeText={setCurrentPassword}/>
-    <TextInput style={styles.input} placeholder="New password (at least 8 characters)" secureTextEntry value={newOwnPassword} onChangeText={setNewOwnPassword}/>
-    <TextInput style={styles.input} placeholder="Confirm new password" secureTextEntry value={confirmOwnPassword} onChangeText={setConfirmOwnPassword}/>
+    <View style={styles.passwordField}><TextInput style={styles.passwordInput} placeholder="Current temporary password" secureTextEntry={!showCurrentPassword} value={currentPassword} onChangeText={setCurrentPassword}/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowCurrentPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showCurrentPassword?'◉':'◎'}</Text></TouchableOpacity></View>
+    <View style={styles.passwordField}><TextInput style={styles.passwordInput} placeholder="New password (at least 8 characters)" secureTextEntry={!showNewOwnPassword} value={newOwnPassword} onChangeText={setNewOwnPassword}/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowNewOwnPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showNewOwnPassword?'◉':'◎'}</Text></TouchableOpacity></View>
+    <View style={styles.passwordField}><TextInput style={styles.passwordInput} placeholder="Confirm new password" secureTextEntry={!showConfirmOwnPassword} value={confirmOwnPassword} onChangeText={setConfirmOwnPassword}/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowConfirmOwnPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showConfirmOwnPassword?'◉':'◎'}</Text></TouchableOpacity></View>
     <TouchableOpacity style={styles.primary} disabled={passwordSaving} onPress={saveOwnPassword}><Text style={styles.primaryText}>{passwordSaving?'Saving…':'Change password'}</Text></TouchableOpacity>
     <TouchableOpacity onPress={signOut}><Text style={styles.link}>Sign out</Text></TouchableOpacity>
   </SafeAreaView>;
@@ -1257,9 +1261,9 @@ function AppContent() {
     {tab==='Expenses'&&hasPermission('expenses','view')&&<View style={styles.flex}><TextInput style={styles.input} placeholder="Expense description" value={expenseText} onChangeText={setExpenseText}/><TextInput style={styles.input} placeholder="Amount (PHP)" keyboardType="decimal-pad" value={expenseAmount} onChangeText={setExpenseAmount}/><TouchableOpacity style={styles.primary} onPress={addExpense}><Text style={styles.primaryText}>Save expense</Text></TouchableOpacity><FlatList data={expenses} keyExtractor={x=>x.id} renderItem={({item})=><View style={styles.line}><View style={styles.flex}><Text>{item.description}</Text><Text style={styles.note}>Recorded by: {item.created_by_name || 'Unknown'}</Text></View><Text>{money(item.amount)}</Text></View>}/></View>}
     <Modal visible={ownPasswordModal} animationType="slide" onRequestClose={()=>setOwnPasswordModal(false)}><SafeAreaView style={styles.modal}><ScrollView>
       <Text style={styles.heading}>Change password</Text>
-      <Text style={styles.label}>Current password</Text><TextInput style={styles.input} secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} placeholder="Current password"/>
-      <Text style={styles.label}>New password</Text><TextInput style={styles.input} secureTextEntry value={newOwnPassword} onChangeText={setNewOwnPassword} placeholder="At least 8 characters"/>
-      <Text style={styles.label}>Confirm new password</Text><TextInput style={styles.input} secureTextEntry value={confirmOwnPassword} onChangeText={setConfirmOwnPassword} placeholder="Enter new password again"/>
+      <Text style={styles.label}>Current password</Text><View style={styles.passwordField}><TextInput style={styles.passwordInput} secureTextEntry={!showCurrentPassword} value={currentPassword} onChangeText={setCurrentPassword} placeholder="Current password"/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowCurrentPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showCurrentPassword?'◉':'◎'}</Text></TouchableOpacity></View>
+      <Text style={styles.label}>New password</Text><View style={styles.passwordField}><TextInput style={styles.passwordInput} secureTextEntry={!showNewOwnPassword} value={newOwnPassword} onChangeText={setNewOwnPassword} placeholder="At least 8 characters"/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowNewOwnPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showNewOwnPassword?'◉':'◎'}</Text></TouchableOpacity></View>
+      <Text style={styles.label}>Confirm new password</Text><View style={styles.passwordField}><TextInput style={styles.passwordInput} secureTextEntry={!showConfirmOwnPassword} value={confirmOwnPassword} onChangeText={setConfirmOwnPassword} placeholder="Enter new password again"/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowConfirmOwnPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showConfirmOwnPassword?'◉':'◎'}</Text></TouchableOpacity></View>
       <TouchableOpacity style={styles.primary} disabled={passwordSaving} onPress={saveOwnPassword}><Text style={styles.primaryText}>{passwordSaving?'Saving…':'Save new password'}</Text></TouchableOpacity>
       <TouchableOpacity style={styles.secondary} onPress={()=>setOwnPasswordModal(false)}><Text>Cancel</Text></TouchableOpacity>
     </ScrollView></SafeAreaView></Modal>
@@ -1270,7 +1274,7 @@ function AppContent() {
       <Text style={styles.label}>Role</Text>
       {['USER','ADMIN'].map(role=><TouchableOpacity key={role} style={[styles.secondary,{borderColor:adminUserForm.role===role?'#2457c5':'#cbd2dc'}]} onPress={()=>setAdminUserForm(old=>({...old,role}))}><Text>{adminUserForm.role===role?'✓ ':''}{role}</Text></TouchableOpacity>)}
       <Text style={styles.label}>{editingAdminUser?'New password (leave blank to keep current password)':'Default password'}</Text>
-      <TextInput style={styles.input} secureTextEntry value={adminUserForm.password} onChangeText={v=>setAdminUserForm(old=>({...old,password:v}))} placeholder="At least 8 characters"/>
+      <View style={styles.passwordField}><TextInput style={styles.passwordInput} secureTextEntry={!showAdminPassword} value={adminUserForm.password} onChangeText={v=>setAdminUserForm(old=>({...old,password:v}))} placeholder="At least 8 characters"/><TouchableOpacity style={styles.passwordEye} onPress={()=>setShowAdminPassword(v=>!v)}><Text style={styles.passwordEyeText}>{showAdminPassword?'◉':'◎'}</Text></TouchableOpacity></View>
       {editingAdminUser?<Text style={styles.note}>If you enter a new password, the user will be required to change it at next login.</Text>:<Text style={styles.note}>New users will be required to change this temporary password at next login.</Text>}
       <TouchableOpacity style={styles.primary} onPress={saveAdminUser}><Text style={styles.primaryText}>Save user</Text></TouchableOpacity>
       <TouchableOpacity style={styles.secondary} onPress={()=>setAdminUserModal(false)}><Text>Cancel</Text></TouchableOpacity>
