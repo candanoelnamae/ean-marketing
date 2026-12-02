@@ -30,9 +30,9 @@ function mayRenderBareString(node) {
   if (node.type === 'SequenceExpression') return mayRenderBareString(node.expressions.at(-1));
   return false;
 }
-function walk(node, parent = null) {
+function walk(node) {
   if (!node || typeof node !== 'object') return;
-  if (node.type === 'JSXElement') {
+  if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
     const textParent = isTextElement(node);
     for (const child of node.children || []) {
       if (child.type === 'JSXText' && child.value.trim() && !textParent) {
@@ -45,8 +45,8 @@ function walk(node, parent = null) {
   }
   for (const [key, value] of Object.entries(node)) {
     if (key === 'loc' || key === 'start' || key === 'end') continue;
-    if (Array.isArray(value)) value.forEach(item => walk(item, node));
-    else if (value && typeof value === 'object') walk(value, node);
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === 'object') walk(value);
   }
 }
 walk(ast);
