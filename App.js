@@ -1044,9 +1044,7 @@ function AppContent() {
     return data;
   }
   const permissionModules = [
-    ['products','Products'],['sales','Sales'],['bookings','Booking / Orders'],
-    ['booking_search','Booking Search'],['customers','Customers'],['billing','Billing'],
-    ['vendors','Vendors'],['expenses','Expenses'],['reports','Reports'],['settings','Settings']
+    ['customers','Customers'],['settings','Settings']
   ];
   async function loadRolePermissions() {
     setPermissionsLoading(true);
@@ -1171,17 +1169,9 @@ function AppContent() {
   return <SafeAreaView style={[styles.page,(tab==='Products'||tab==='Booking Search')&&styles.compactPage]}><StatusBar style="dark"/><View style={[styles.header,(tab==='Products'||tab==='Booking Search')&&styles.compactHeader]}><View><Text style={styles.heading}>ELAZEN Trading</Text><Text style={styles.sub}>{profile.full_name || profile.role}</Text>{!isOnline&&<Text style={styles.note}>Offline · showing saved records</Text>}{pendingSyncCount>0&&<Text style={styles.note}>{pendingSyncCount} change(s) waiting to sync</Text>}</View><View><TouchableOpacity onPress={()=>setOwnPasswordModal(true)}><Text style={styles.link}>Change password</Text></TouchableOpacity><TouchableOpacity onPress={signOut}><Text style={styles.link}>Sign out</Text></TouchableOpacity></View></View>{tab!=='Home'&&<TouchableOpacity style={styles.homeLink} onPress={()=>setTab('Home')}><Text style={styles.link}>‹ Home</Text></TouchableOpacity>}
     {tab==='Home'&&<View style={styles.dashboard}>
       {[
-        {name:'Products',symbol:'📦',bg:'#E8F1FF',color:'#2563EB'},
-        {name:'Sales',symbol:'💰',bg:'#E6F8ED',color:'#16A34A'},
-        {name:'Booking / Orders',symbol:'🛒',bg:'#FFF1E5',color:'#EA580C'},
-        {name:'Booking Search',symbol:'🔎',bg:'#E8F7FA',color:'#0891B2'},
         {name:'Customers',symbol:'👥',bg:'#F3EAFE',color:'#9333EA'},
-        {name:'Billing',symbol:'🧾',bg:'#FFF7DB',color:'#CA8A04'},
-        {name:'Reports',symbol:'📊',bg:'#E6F4FF',color:'#0284C7'},
-        {name:'Vendors',symbol:'🏪',bg:'#FCE7F3',color:'#DB2777'},
-        {name:'Expenses',symbol:'💸',bg:'#FEECEC',color:'#DC2626'},
         ...(isAdmin?[{name:'Settings',symbol:'⚙️',bg:'#EEF0F4',color:'#475569'}]:[])
-      ].filter(({name})=>hasPermission(({ 'Booking / Orders':'bookings','Booking Search':'booking_search','Settings':'settings' }[name] || name.toLowerCase()),'view')).map(({name,symbol,bg,color})=><TouchableOpacity key={name} accessibilityRole="button" accessibilityLabel={name} style={[styles.featureTile,{backgroundColor:'#fff',borderColor:bg}]} onPress={()=>setTab(name==='Booking / Orders'?'Orders':name==='Booking Search'?'Booking Search':name==='Settings'?'Settings':name)}>
+      ].filter(({name})=>hasPermission(name==='Settings'?'settings':'customers','view')).map(({name,symbol,bg,color})=><TouchableOpacity key={name} accessibilityRole="button" accessibilityLabel={name} style={[styles.featureTile,{backgroundColor:'#fff',borderColor:bg}]} onPress={()=>setTab(name)}>
         <View style={[styles.featureIconCircle,{backgroundColor:bg}]}><Text style={[styles.featureIcon,{color}]}>{symbol}</Text></View>
         <Text style={styles.featureName}>{name}</Text>
       </TouchableOpacity>)}
@@ -1232,29 +1222,18 @@ function AppContent() {
     {tab==='Billing'&&hasPermission('billing','view')&&<View style={styles.flex}><TextInput style={styles.input} placeholder="Search invoice number or customer…" value={billingSearch} onChangeText={setBillingSearch}/><TouchableOpacity style={styles.primary} onPress={newInvoice}><Text style={styles.primaryText}>+ Create invoice</Text></TouchableOpacity><FlatList data={invoices.filter(x=>[x.invoice_number,x.customers?.name,x.payment_status].join(' ').toLowerCase().includes(billingSearch.toLowerCase()))} keyExtractor={x=>x.id} onRefresh={refresh} refreshing={false} ListEmptyComponent={<Text style={styles.note}>No matching invoices.</Text>} renderItem={({item})=><TouchableOpacity style={styles.line} onPress={()=>openInvoice(item)}><View style={styles.flex}><Text style={styles.productName}>{item.invoice_number}</Text><Text style={styles.note}>{item.customers?.name || 'Customer'} · {new Date(item.created_at).toLocaleDateString()}</Text><Text style={styles.note}>{item.payment_status} · Balance: {money(item.balance)}</Text></View><Text style={styles.price}>{money(item.total)}</Text></TouchableOpacity>}/></View>}
     {tab==='Vendors'&&hasPermission('vendors','view')&&<View style={styles.flex}><TextInput style={styles.input} placeholder="Search vendor or contact…" value={vendorSearch} onChangeText={setVendorSearch}/><TouchableOpacity style={styles.primary} onPress={newVendor}><Text style={styles.primaryText}>+ Add vendor</Text></TouchableOpacity><FlatList data={vendors.filter(x=>[x.name,x.contact_person,x.phone,x.email].join(' ').toLowerCase().includes(vendorSearch.toLowerCase()))} keyExtractor={x=>x.id} onRefresh={refresh} refreshing={false} ListEmptyComponent={<Text style={styles.note}>No vendors yet.</Text>} renderItem={({item})=><View style={styles.line}><View style={styles.flex}><Text style={styles.productName}>{item.name}</Text><Text style={styles.note}>{item.contact_person || 'No contact person'} {item.phone ? '· '+item.phone : ''}</Text>{item.email ? <Text style={styles.note}>{item.email}</Text> : null}<Text style={styles.note}>Added by: {item.created_by_name || 'Unknown'}</Text>{item.address ? <Text style={styles.note}>{item.address}</Text> : null}</View><View><TouchableOpacity onPress={()=>editVendor(item)}><Text style={styles.link}>Edit</Text></TouchableOpacity><TouchableOpacity onPress={()=>deleteVendor(item)}><Text style={{color:'#c62828',padding:8}}>Delete</Text></TouchableOpacity></View></View>}/></View>}
     {tab==='Customers' && hasPermission('customers','view') && <View style={styles.flex}>
-      {selectedCustomerHistory ? <><TouchableOpacity style={styles.secondary} onPress={()=>setSelectedCustomerHistory(null)}><Text>← Back to customers</Text></TouchableOpacity>
+      {selectedCustomerHistory ? <>
+        <TouchableOpacity style={styles.secondary} onPress={()=>setSelectedCustomerHistory(null)}><Text>← Back to customers</Text></TouchableOpacity>
         <Text style={styles.heading}>{selectedCustomerHistory.name}</Text>
-        <Text style={styles.note}>{selectedCustomerHistory.phone || ''} {selectedCustomerHistory.address || ''}</Text>
-        <Text style={styles.label}>Transaction history · Invoices</Text>
-        <FlatList
-          style={styles.flex}
-          data={invoices.filter(x => x.customer_id === selectedCustomerHistory.id)}
-          keyExtractor={item => item.id}
-          ListEmptyComponent={<Text style={styles.note}>No invoices for this customer yet.</Text>}
-          renderItem={({item}) => (
-            <TouchableOpacity style={styles.line} onPress={() => openInvoice(item)}>
-              <View style={styles.flex}>
-                <Text style={styles.productName}>{item.invoice_number}</Text>
-                <Text style={styles.note}>{new Date(item.created_at).toLocaleDateString()} · {item.payment_status}</Text>
-              </View>
-              <Text style={styles.price}>{money(item.total)}</Text>
-            </TouchableOpacity>
-          )}
-        />
+        <Text style={styles.label}>Customer details</Text>
+        <Text style={styles.note}>Phone: {selectedCustomerHistory.phone || 'Not provided'}</Text>
+        <Text style={styles.note}>Email: {selectedCustomerHistory.email || 'Not provided'}</Text>
+        <Text style={styles.note}>Address: {selectedCustomerHistory.address || 'Not provided'}</Text>
+        <Text style={styles.note}>Notes: {selectedCustomerHistory.notes || 'None'}</Text>
       </> : <>
         <TextInput style={styles.input} placeholder="Search customer name, phone, email…" value={customerSearch} onChangeText={setCustomerSearch}/>
         <TouchableOpacity style={styles.primary} onPress={newCustomer}><Text style={styles.primaryText}>+ Add customer</Text></TouchableOpacity>
-        <FlatList data={customers.filter(x=>[x.name,x.phone,x.email].join(' ').toLowerCase().includes(customerSearch.toLowerCase()))} keyExtractor={x=>x.id} onRefresh={refresh} refreshing={false} ListEmptyComponent={<Text style={styles.note}>No customers yet.</Text>} renderItem={({item})=><View style={styles.line}><TouchableOpacity style={styles.flex} onPress={()=>setSelectedCustomerHistory(item)}><Text style={styles.productName}>{item.name}</Text><Text style={styles.note}>{item.phone || 'No phone'} {item.email ? '· '+item.email : ''}</Text><Text style={styles.note}>Added by: {item.created_by_name || 'Unknown'}</Text>{item.address ? <Text style={styles.note}>{item.address}</Text> : null}<Text style={styles.link}>View transaction history</Text></TouchableOpacity>{isAdmin&&<View><TouchableOpacity onPress={()=>editCustomer(item)}><Text style={styles.link}>Edit</Text></TouchableOpacity><TouchableOpacity onPress={()=>deleteCustomer(item)}><Text style={{color:'#c62828',padding:8}}>Delete</Text></TouchableOpacity></View>}</View>}/>
+        <FlatList data={customers.filter(x=>[x.name,x.phone,x.email].join(' ').toLowerCase().includes(customerSearch.toLowerCase()))} keyExtractor={x=>x.id} onRefresh={refresh} refreshing={false} ListEmptyComponent={<Text style={styles.note}>No customers yet.</Text>} renderItem={({item})=><View style={styles.line}><TouchableOpacity style={styles.flex} onPress={()=>setSelectedCustomerHistory(item)}><Text style={styles.productName}>{item.name}</Text><Text style={styles.note}>{item.phone || 'No phone'} {item.email ? '· '+item.email : ''}</Text><Text style={styles.note}>Added by: {item.created_by_name || 'Unknown'}</Text>{item.address ? <Text style={styles.note}>{item.address}</Text> : null}<Text style={styles.link}>View customer details</Text></TouchableOpacity>{isAdmin&&<View><TouchableOpacity onPress={()=>editCustomer(item)}><Text style={styles.link}>Edit</Text></TouchableOpacity><TouchableOpacity onPress={()=>deleteCustomer(item)}><Text style={{color:'#c62828',padding:8}}>Delete</Text></TouchableOpacity></View>}</View>}/>
       </>}
     </View>}
     {tab==='Reports' && hasPermission('reports','view') && <View style={styles.report}><Text style={styles.metricLabel}>Recorded sales (latest 100)</Text><Text style={styles.metric}>{money(totalSales)}</Text><Text style={styles.metricLabel}>Gross profit</Text><Text style={styles.metric}>{money(totalProfit)}</Text>{isAdmin&&<><Text style={styles.metricLabel}>Expenses (latest 100)</Text><Text style={styles.metric}>{money(totalExpenses)}</Text><Text style={styles.metricLabel}>Profit after listed expenses</Text><Text style={styles.metric}>{money(totalProfit-totalExpenses)}</Text></>}</View>}
